@@ -48,7 +48,8 @@ apiClient.interceptors.request.use(async (config) => {
   }
 
   if (url === '/simulate' && method === 'post') {
-    const body = JSON.parse(config.data as string) as {
+    const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    const body = data as {
       nodes: WorkflowNode[];
       edges: WorkflowEdge[];
       id: string;
