@@ -1,6 +1,8 @@
 import React, { useCallback } from 'react';
 import { NODE_REGISTRY, NODE_KINDS } from '@/components/nodes/registry';
 import type { NodeKind } from '@/types/nodes';
+import { useWorkflowStore } from '@/store/workflowStore';
+import { WORKFLOW_TEMPLATES } from '@/utils/templates';
 
 // ─── Palette Item ─────────────────────────────────────────────────────────────
 
@@ -44,6 +46,18 @@ const PaletteItem: React.FC<{ kind: NodeKind }> = ({ kind }) => {
 // ─── Node Palette ─────────────────────────────────────────────────────────────
 
 export const NodePalette: React.FC = () => {
+  const { loadWorkflow } = useWorkflowStore();
+
+  const handleLoadTemplate = (templateName: string) => {
+    const template = WORKFLOW_TEMPLATES[templateName];
+    if (template) {
+      // We deep clone to prevent react-flow from mutating our template constants
+      const clonedNodes = JSON.parse(JSON.stringify(template.nodes));
+      const clonedEdges = JSON.parse(JSON.stringify(template.edges));
+      loadWorkflow(clonedNodes, clonedEdges, { name: template.name });
+    }
+  };
+
   return (
     <aside className="w-64 flex-shrink-0 bg-surface-50 border-r border-surface-300 flex flex-col overflow-hidden">
       {/* Header */}
@@ -70,9 +84,10 @@ export const NodePalette: React.FC = () => {
           Quick Templates
         </p>
         <div className="space-y-1">
-          {['Employee Onboarding', 'Leave Approval', 'Doc Verification'].map((t) => (
+          {Object.keys(WORKFLOW_TEMPLATES).map((t) => (
             <button
               key={t}
+              onClick={() => handleLoadTemplate(t)}
               className="w-full text-left text-[11px] text-slate-400 hover:text-slate-200 px-2 py-1.5 rounded hover:bg-surface-100 transition-colors"
             >
               {t}
